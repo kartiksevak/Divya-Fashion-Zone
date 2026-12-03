@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Divya Fashion Zone</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#9b2c5e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--tx:#222;--mu:#6b7280;--pr:#9b2c5e;--bd:#e5e7eb;--ok:#16a34a;--rd:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+header{background:#fff;border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:19px;color:var(--pr);font-family:Georgia,serif}header small{color:var(--mu);font-size:12px}
+main{padding:12px 12px 100px;max-width:900px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 10px;font-size:16px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx);font-size:15px;margin:3px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.b{background:var(--pr);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:15px;margin:4px 4px 4px 0;text-decoration:none;display:inline-block}
+.b.s{background:#fff;color:var(--pr);border:1px solid var(--pr)}.b.w{background:var(--ok)}.b.r{background:var(--rd)}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mu);font-weight:600}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.st div{background:var(--bg);border-radius:10px;padding:10px}.st b{display:block;font-size:18px}.st span{color:var(--mu);font-size:12px}
+.low{color:var(--rd);font-weight:700}.mu{color:var(--mu)}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.ph div{position:relative}.ph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+.ph .x{position:absolute;top:4px;right:4px;padding:2px 8px}
+.bill{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:16px}
+#nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+#nav button{flex:1;border:0;background:none;color:var(--mu);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;border-radius:10px}
+#nav button i{font-style:normal;font-size:20px}#nav button.on{color:var(--pr);background:#f8e8ef;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.dl{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:340px}.dl .ac{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media print{header,#nav,.np{display:none!important}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script></head><body>
+<header><svg width="40" height="40" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#9b2c5e"/><text x="22" y="27" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#fff">DFZ</text></svg>
+<div><h1>Divya Fashion Zone</h1><small>Ladies Wear Collection</small></div></header>
+<main id="m"></main><div id="nav"></div>
+<script>
+const CATS=["Kurti","Crop Top","Top","Palazzo","Dupatta","Saree","Suit Set","Western","Other"];
+const ECATS=["Rent","Electricity","Salary","Packing","Transport","Tea / Food","Other"];
+let S={items:[],cust:[],bills:[],photos:[],exp:[]},tab="rep",cart=[],sel=null,cf="All";
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("dfz")||"{}"))}catch(x){}
+const save=()=>{try{localStorage.setItem("dfz",JSON.stringify(S))}catch(x){info("Storage is full — delete some photos")}};
+const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim(),n=id=>+$(id).value||0;
+const R=x=>"₹"+(Math.round(x*100)/100).toLocaleString("en-IN");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const rem=i=>i.bought-i.sold,today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function dlg(t,body,ok,cancel){return new Promise(r=>{const d=document.createElement("div");d.className="ov";d.innerHTML=`<div class="dl"><h3>${e(t)}</h3><div>${body}</div><div class="ac">${cancel?'<button class="b s" data-n>Cancel</button>':""}<button class="b" data-y>${ok}</button></div></div>`;document.body.appendChild(d);
+ d.querySelector("[data-y]").onclick=()=>{const i=d.querySelector("input"),ins=[...d.querySelectorAll("[name]")],val=ins.length?Object.fromEntries(ins.map(x=>[x.name,x.value])):(i?i.value:true);d.remove();r(val)};if(cancel)d.querySelector("[data-n]").onclick=()=>{d.remove();r(null)};const i=d.querySelector("input");if(i)i.focus()})}
+const ask=m=>dlg("Please confirm",e(m),"Yes",1).then(x=>!!x),info=m=>dlg("Notice",e(m),"OK",0),num=m=>dlg(m,'<input type="number" min="1">',"Add",1).then(x=>+x||0);
+const TABS=[["rep","📊","Report"],["bill","🧾","Bill"],["stk","📦","Stock"],["cus","👩","Customers"],["exp","💸","Expenses"],["cat","🖼️","Catalogue"]];
+function nav(){$("nav").innerHTML=TABS.map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';go()"><i>${t[1]}</i>${t[2]}</button>`).join("")}
+function go(){nav();({rep,bill,stk,cus,exp,cat})[tab]();window.scrollTo(0,0)}
+
+function rep(){
+ const f=$("rf")?.value||"all",now=new Date(),d0=f=="today"?new Date(now.toDateString()):f=="month"?new Date(now.getFullYear(),now.getMonth(),1):new Date(0);
+ const B=S.bills.filter(b=>new Date(b.date)>=d0),X=S.exp.filter(x=>new Date(x.date+"T00:00:00")>=d0);
+ const sale=B.reduce((a,b)=>a+b.total,0),cost=B.reduce((a,b)=>a+b.lines.reduce((x,l)=>x+l.q*(l.cost||0),0),0),ex=X.reduce((a,x)=>a+x.amt,0);
+ const bought=S.items.reduce((a,i)=>a+i.bought*i.cost,0),sv=S.items.reduce((a,i)=>a+rem(i)*i.cost,0);
+ const pq=S.items.reduce((a,i)=>a+i.bought,0),sq=S.items.reduce((a,i)=>a+i.sold,0);
+ const bc={};B.forEach(b=>b.lines.forEach(l=>{bc[l.cat]=bc[l.cat]||{q:0,a:0};bc[l.cat].q+=l.q;bc[l.cat].a+=l.q*l.p}));
+ $("m").innerHTML=`<div class="card"><select id="rf" onchange="rep()"><option value="all"${f=="all"?" selected":""}>All time</option><option value="today"${f=="today"?" selected":""}>Today</option><option value="month"${f=="month"?" selected":""}>This month</option></select>
+ <div class="st"><div><b>${R(sale)}</b><span>Total Sales</span></div><div><b>${R(sale-cost)}</b><span>Gross Profit</span></div><div><b>${R(ex)}</b><span>Expenses</span></div><div><b style="color:${sale-cost-ex<0?"var(--rd)":"var(--ok)"}">${R(sale-cost-ex)}</b><span>Net Profit</span></div><div><b>${B.length}</b><span>Bills</span></div><div><b>${R(bought)}</b><span>Total Purchase</span></div><div><b>${pq}</b><span>Pieces bought</span></div><div><b>${sq}</b><span>Pieces sold</span></div><div><b>${pq-sq}</b><span>Stock left</span></div><div><b>${R(sv)}</b><span>Stock value</span></div></div></div>
+ <div class="card"><h3>Category-wise Sales</h3><div class="sc"><table><tr><th>Category</th><th>Pieces</th><th>Amount</th></tr>${Object.entries(bc).map(([k,x])=>`<tr><td>${e(k)}</td><td>${x.q}</td><td>${R(x.a)}</td></tr>`).join("")||'<tr><td class="mu">No sales yet</td></tr>'}</table></div></div>
+ <div class="card"><h3>Low Stock (2 or fewer)</h3>${S.items.filter(i=>rem(i)<=2).map(i=>`<div>${e(i.name)} — <span class="low">${rem(i)} left</span></div>`).join("")||'<span class="mu">All good ✅</span>'}</div>`}
+
+function stk(){
+ $("m").innerHTML=`<div class="card"><h3>Add New Stock</h3><div class="g"><input id="in" placeholder="Item name (e.g. Red Kurti)"><select id="ic">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><input id="iq" type="number" placeholder="Quantity (pieces)"><input id="ib" type="number" placeholder="Purchase rate ₹"><input id="is" type="number" placeholder="Selling rate ₹"><input id="isz" placeholder="Size / Colour"><div style="display:flex;gap:6px"><input id="icode" placeholder="Tag / QR code"><button class="b s" onclick="scanInto()">📷</button></div></div><button class="b" onclick="addItem()">+ Save Stock</button></div>
+ <div class="card"><h3>Stock List</h3><input id="sq" placeholder="🔍 Search item" oninput="stkList()"><div class="sc" id="sl"></div></div>`;stkList()}
+function stkList(){const q=($("sq")?.value||"").toLowerCase();
+ $("sl").innerHTML=`<table><tr><th>Item</th><th>Cat</th><th>Bought</th><th>Sold</th><th>Left</th><th>Rate</th><th></th></tr>${S.items.filter(i=>(i.name+i.cat+i.size).toLowerCase().includes(q)).map(i=>`<tr><td>${e(i.name)} <small class="mu">${e(i.size)}${i.code?" • "+e(i.code):""}</small></td><td>${e(i.cat)}</td><td>${i.bought}</td><td>${i.sold}</td><td class="${rem(i)<=2?"low":""}">${rem(i)}</td><td>${R(i.price)}</td><td><button class="b s" onclick="addQty('${i.id}')">+Add</button><button class="b r" onclick="delItem('${i.id}')">✕</button></td></tr>`).join("")||'<tr><td class="mu">No items</td></tr>'}</table>`}
+async function addItem(){if(!v("in")||!n("iq"))return info("Enter name and quantity");if(!await ask("Save this stock item?"))return;
+ const cd=v("icode");if(cd&&S.items.some(i=>i.code==cd))return info("This tag code is already used by another item");S.items.push({id:uid(),name:v("in"),cat:v("ic"),size:v("isz"),bought:n("iq"),sold:0,cost:n("ib"),price:n("is"),code:cd});save();stk()}
+async function addQty(id){const q=await num("How many more pieces arrived?");if(q>0){S.items.find(i=>i.id==id).bought+=q;save();stkList()}}
+async function delItem(id){if(await ask("Delete this item? This cannot be undone.")){S.items=S.items.filter(i=>i.id!=id);save();stkList()}}
+
+function bill(){
+ $("m").innerHTML=`<div class="card"><h3>Customer</h3><div class="g"><input id="cp" type="tel" maxlength="10" placeholder="Mobile number" oninput="fillC('p')" list="pl"><input id="cn" placeholder="Customer name" oninput="fillC('n')" list="nl"></div><input id="ca" placeholder="Address / City (optional)"><div id="cinfo" class="mu"></div>
+ <datalist id="pl">${S.cust.map(c=>`<option value="${e(c.phone)}">${e(c.name)}</option>`).join("")}</datalist><datalist id="nl">${S.cust.map(c=>`<option value="${e(c.name)}">${e(c.phone)}</option>`).join("")}</datalist></div>
+ <div class="card"><h3>📷 Scan Tag</h3><button class="b" onclick="billScan()">Scan QR Tag</button><span class="mu"> Known tag adds the item; a new tag asks you to save it.</span></div><div class="card"><h3>Add Item from Stock</h3><select id="bi" onchange="pickI()"><option value="">-- Select item --</option>${S.items.filter(i=>rem(i)>0).map(i=>`<option value="${i.id}">${e(i.name)} (${e(i.cat)}) • ${rem(i)} left</option>`).join("")}</select><div class="g"><input id="bq" type="number" value="1" min="1"><input id="bp" type="number" placeholder="Rate ₹"></div><button class="b" onclick="addLine()">+ Add to Bill</button></div>
+ <div class="card"><h3>✍️ Manual Item (without stock)</h3><div class="g"><input id="mn" placeholder="Item name"><select id="mc">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><input id="mq" type="number" value="1" min="1"><input id="mp" type="number" placeholder="Rate ₹"><input id="mcost" type="number" placeholder="Purchase cost ₹ (optional)"></div><button class="b" onclick="addManual()">+ Add to Bill</button></div><div class="card"><h3>Bill</h3><div id="cart"></div></div>`;cartR()}
+function fillC(w){let c=w=="p"?S.cust.find(x=>x.phone==v("cp")):S.cust.find(x=>x.name.toLowerCase()==v("cn").toLowerCase());
+ if(c){$("cp").value=c.phone;$("cn").value=c.name;$("ca").value=c.addr||"";const t=S.bills.filter(b=>b.phone==c.phone);$("cinfo").innerHTML=`✅ Returning customer • ${t.length} visits • Total ${R(t.reduce((a,b)=>a+b.total,0))}`}else $("cinfo").textContent=""}
+function pickI(){const i=S.items.find(x=>x.id==v("bi"));if(i)$("bp").value=i.price}
+function addLine(){const i=S.items.find(x=>x.id==v("bi"));if(!i)return info("Select an item first");const q=n("bq"),used=cart.filter(l=>l.id==i.id).reduce((a,l)=>a+l.q,0);
+ if(q<1||q+used>rem(i))return info("Not enough stock (left "+(rem(i)-used)+")");cart.push({id:i.id,name:i.name,cat:i.cat,q,p:n("bp"),cost:i.cost});cartR()}
+function addManual(){const nm=v("mn"),q=n("mq"),p=n("mp");if(!nm||q<1||!p)return info("Enter item name, quantity and rate");cart.push({id:null,name:nm,cat:v("mc"),q,p,cost:n("mcost")});["mn","mp","mcost"].forEach(k=>$(k).value="");$("mq").value=1;cartR()}
+async function billScan(){const c=await scanQR();if(c)handleCode(c)}
+async function scanInto(){const c=await scanQR();if(c)$("icode").value=c}
+async function handleCode(code){const it=S.items.find(i=>i.code==code);
+ if(it){const used=cart.filter(l=>l.id==it.id).reduce((a,l)=>a+l.q,0);if(used>=rem(it))return info(it.name+" — no stock left");cart.push({id:it.id,name:it.name,cat:it.cat,q:1,p:it.price,cost:it.cost});return cartR()}
+ const f=await dlg("New tag — add this item",`<input name="n" placeholder="Item name"><select name="c">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><input name="p" type="number" placeholder="Selling rate ₹"><input name="b" type="number" placeholder="Purchase rate ₹ (optional)"><input name="q" type="number" placeholder="Pieces in stock" value="1">`,"Save & Add",1);
+ if(!f||!f.n||!+f.p)return;const i={id:uid(),name:f.n.trim(),cat:f.c,size:"",bought:+f.q||1,sold:0,cost:+f.b||0,price:+f.p,code};S.items.push(i);save();
+ $("bi").innerHTML='<option value="">-- Select item --</option>'+S.items.filter(x=>rem(x)>0).map(x=>`<option value="${x.id}">${e(x.name)} (${e(x.cat)}) • ${rem(x)} left</option>`).join("");
+ cart.push({id:i.id,name:i.name,cat:i.cat,q:1,p:i.price,cost:i.cost});cartR()}
+function scanQR(){return new Promise(res=>{const d=document.createElement("div");d.className="ov";d.innerHTML='<div class="dl"><h3>Scan Tag QR</h3><video id="sv" playsinline muted style="width:100%;border-radius:10px;background:#000;min-height:140px"></video><p class="mu" id="sm" style="margin:6px 0">Starting camera…</p><input id="scd" placeholder="Or type / scan code here"><div class="ac"><button class="b s" data-n>Cancel</button><button class="b" data-y>OK</button></div></div>';document.body.appendChild(d);
+ let st,live=true;const done=c=>{if(!live)return;live=false;st&&st.getTracks().forEach(t=>t.stop());d.remove();res(c)};
+ d.querySelector("[data-n]").onclick=()=>done(null);d.querySelector("[data-y]").onclick=()=>{const c=d.querySelector("#scd").value.trim();if(c)done(c)};
+ (async()=>{try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});const vd=d.querySelector("#sv");vd.srcObject=st;await vd.play();d.querySelector("#sm").textContent="Point the camera at the QR tag";
+ const bd=window.BarcodeDetector?new BarcodeDetector({formats:["qr_code"]}):null,cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+ const tick=async()=>{if(!live)return;try{if(bd){const r=await bd.detect(vd);if(r[0])return done(r[0].rawValue)}else if(window.jsQR&&vd.videoWidth){cv.width=vd.videoWidth;cv.height=vd.videoHeight;cx.drawImage(vd,0,0);const im=cx.getImageData(0,0,cv.width,cv.height),r=jsQR(im.data,im.width,im.height);if(r)return done(r.data)}}catch(x){}setTimeout(tick,250)};tick()}
+ catch(x){d.querySelector("#sm").textContent="Camera is not available here. Type the code below, or use the APK / your own hosted copy."}})()})}
+const sub0=()=>cart.reduce((a,l)=>a+l.q*l.p,0),dsc=()=>{const s=sub0(),x=n("bd");return Math.min(s,Math.round((v("bt")=="p"?s*x/100:x)*100)/100)};
+function cartR(){const dv=$("bd")?.value||"",dt=$("bt")?.value||"p",t=cart.reduce((a,l)=>a+l.q*l.p,0);
+ $("cart").innerHTML=`<div class="sc"><table>${cart.map((l,k)=>`<tr><td>${e(l.name)}</td><td>${l.q} × ${R(l.p)}</td><td>${R(l.q*l.p)}</td><td><button class="b r" onclick="rmLine(${k})">✕</button></td></tr>`).join("")}</table></div><div class="g"><input id="bd" type="number" placeholder="Discount (optional)" value="${e(dv)}" oninput="cartT()"><select id="bt" onchange="cartT()"><option value="p"${dt=="p"?" selected":""}>% percent</option><option value="r"${dt=="r"?" selected":""}>₹ rupees</option></select></div><h3 id="tt">Total: ${R(t)}</h3><button class="b" onclick="saveBill()">💾 Save Bill</button>`;cartT()}
+async function rmLine(k){if(await ask("Remove this item from the bill?")){cart.splice(k,1);cartR()}}
+function cartT(){$("tt").textContent="Total: "+R(sub0()-dsc())+(n("bd")?"  (discount "+R(dsc())+")":"")}
+async function saveBill(){if(!cart.length)return info("Add items first");const ph=v("cp"),nm=v("cn");if(!nm||ph.length<10)return info("Enter customer name and 10-digit number");
+ if(!await ask("Save this bill? Stock will be reduced."))return;
+ let c=S.cust.find(x=>x.phone==ph);if(c){c.name=nm;c.addr=v("ca")}else S.cust.push({id:uid(),name:nm,phone:ph,addr:v("ca")});
+ cart.forEach(l=>{const it=S.items.find(i=>i.id==l.id);if(it)it.sold+=l.q});
+ const sub=sub0(),disc=dsc(),dp=v("bt")=="p"?n("bd"):0,b={id:uid(),no:S.bills.length+1,date:new Date().toISOString(),name:nm,phone:ph,lines:cart,disc,dp,total:sub-disc};
+ S.bills.push(b);cart=[];save();showBill(b.id)}
+function txt(b){const d=new Date(b.date).toLocaleDateString("en-IN");
+ return `*DIVYA FASHION ZONE*\nBill No: ${b.no}  |  Date: ${d}\nCustomer: ${b.name}\n------------------\n`+b.lines.map(l=>`${l.name} ${l.q} x ${l.p} = ${l.q*l.p}`).join("\n")+`\n------------------\n`+(b.disc?`Discount${b.dp?" ("+b.dp+"%)":""}: -${b.disc}\n`:"")+`*Total: ₹${b.total}*\n\nThank you! Visit again 🙏\n- Divya Fashion Zone`}
+function showBill(id){tab="bill";nav();const b=S.bills.find(x=>x.id==id);
+ $("m").innerHTML=`<div class="bill"><h2 style="margin:0;text-align:center;color:var(--pr);font-family:Georgia,serif">Divya Fashion Zone</h2><p style="text-align:center;margin:2px 0 10px" class="mu">Ladies Wear Collection</p><p>Bill No: <b>${b.no}</b> • ${new Date(b.date).toLocaleDateString("en-IN")}<br>Customer: <b>${e(b.name)}</b> (${e(b.phone)})</p><table>${b.lines.map(l=>`<tr><td>${e(l.name)}</td><td>${l.q} × ${l.p}</td><td>${R(l.q*l.p)}</td></tr>`).join("")}</table>${b.disc?`<p>Discount${b.dp?" ("+b.dp+"%)":""}: -${R(b.disc)}</p>`:""}<h3>Total: ${R(b.total)}</h3><p style="text-align:center">Thank you! Visit again 🙏</p></div>
+ <div class="np" style="margin-top:10px"><a class="b w" target="_blank" rel="noopener" href="https://wa.me/91${e(b.phone)}?text=${encodeURIComponent(txt(b))}">📲 Send on WhatsApp</a><button class="b s" onclick="print()">🖨️ Print</button><button class="b s" onclick="tab='bill';go()">+ New Bill</button></div>`}
+
+function cus(){const q=($("cq")?.value||"").toLowerCase();
+ const L=S.cust.filter(c=>(c.name+c.phone).toLowerCase().includes(q));
+ $("m").innerHTML=`<div class="card"><h3>Customers (${S.cust.length})</h3><input id="cq" placeholder="🔍 Name or number" value="${e(q)}" oninput="cus();$('cq').focus()"><div class="sc"><table><tr><th>Name</th><th>Mobile</th><th>Visits</th><th>Total</th><th></th></tr>${L.map(c=>{const t=S.bills.filter(b=>b.phone==c.phone);return`<tr><td>${e(c.name)}</td><td>${e(c.phone)}</td><td>${t.length}</td><td>${R(t.reduce((a,b)=>a+b.total,0))}</td><td><button class="b s" onclick="sel='${c.phone}';cus()">Detail</button></td></tr>`}).join("")}</table></div></div>`+(sel?custD():"")}
+function custD(){const c=S.cust.find(x=>x.phone==sel);if(!c)return"";
+ return`<div class="card"><h3>${e(c.name)} • ${e(c.phone)}</h3><div class="mu">${e(c.addr||"")}</div><a class="b w" target="_blank" rel="noopener" href="https://wa.me/91${e(c.phone)}">WhatsApp</a>${S.bills.filter(b=>b.phone==sel).reverse().map(b=>`<p><b>Bill ${b.no}</b> • ${new Date(b.date).toLocaleDateString("en-IN")} • ${R(b.total)}<br><small class="mu">${b.lines.map(l=>e(l.name)+" ×"+l.q).join(", ")}</small> <button class="b s" onclick="showBill('${b.id}')">View</button></p>`).join("")}</div>`}
+
+function exp(){const m=today().slice(0,7),mo=k=>S.exp.filter(x=>x.date.slice(0,7)==m&&(x.mode||"Cash")==k).reduce((a,x)=>a+x.amt,0),L=[...S.exp].sort((a,b)=>b.date.localeCompare(a.date));
+ $("m").innerHTML=`<div class="card"><h3>Add Daily Expense</h3><div class="g"><div><small class="mu">Date (change it for a past day)</small><input id="xd" type="date" value="${today()}" max="${today()}"></div><select id="xc">${ECATS.map(c=>`<option>${c}</option>`).join("")}</select><select id="xm"><option>Cash</option><option>Online</option></select><input id="xa" type="number" placeholder="Amount ₹"><input id="xn" placeholder="Note (optional)"></div><button class="b" onclick="addExp()">+ Save Expense</button></div>
+ <div class="card"><h3>Expenses</h3><div class="st" style="margin-bottom:10px"><div><b>${R(S.exp.filter(x=>x.date==today()).reduce((a,x)=>a+x.amt,0))}</b><span>Today</span></div><div><b>${R(S.exp.filter(x=>x.date.slice(0,7)==m).reduce((a,x)=>a+x.amt,0))}</b><span>This month</span></div><div><b>${R(mo("Cash"))}</b><span>Cash (month)</span></div><div><b>${R(mo("Online"))}</b><span>Online (month)</span></div></div><div class="sc"><table><tr><th>Date</th><th>Type</th><th>Paid</th><th>Note</th><th>Amount</th><th></th></tr>${L.map(x=>`<tr><td>${x.date.split("-").reverse().join("/")}</td><td>${e(x.cat)}</td><td>${e(x.mode||"Cash")}</td><td>${e(x.note)}</td><td>${R(x.amt)}</td><td><button class="b r" onclick="delExp('${x.id}')">✕</button></td></tr>`).join("")||'<tr><td class="mu">No expenses yet</td></tr>'}</table></div></div>`}
+async function addExp(){if(!n("xa")||!v("xd"))return info("Enter date and amount");if(!await ask("Save this expense of "+R(n("xa"))+"?"))return;
+ S.exp.push({id:uid(),date:v("xd"),cat:v("xc"),note:v("xn"),mode:v("xm"),amt:n("xa")});save();exp()}
+async function delExp(id){if(await ask("Delete this expense?")){S.exp=S.exp.filter(x=>x.id!=id);save();exp()}}
+
+function cat(){const L=S.photos.map((p,k)=>({...p,k})).filter(p=>cf=="All"||p.c==cf);
+$("m").innerHTML=`<div class="card"><h3>🖼️ Photo Catalogue</h3><p class="mu">Photos only — no rates or customer details. Share a photo directly on WhatsApp.</p><select id="pc">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><input type="file" id="pf" accept="image/*" multiple onchange="addPh(this.files)"></div><div class="card"><select onchange="cf=this.value;cat()">${["All",...CATS].map(c=>`<option${c==cf?" selected":""}>${c}</option>`).join("")}</select><div class="ph">${L.map(p=>`<div><img src="${p.d}" alt=""><small class="mu">${e(p.c||"")}</small><button class="b r x" onclick="delPh(${p.k})">✕</button><button class="b w" style="width:100%" onclick="shPh(${p.k})">📲 Send</button></div>`).join("")||'<span class="mu">No photos yet</span>'}</div></div>`}
+function addPh(fs){const c0=v("pc");[...fs].forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.photos.push({d:c.toDataURL("image/jpeg",.7),c:c0});save();cat()};im.src=r.result};r.readAsDataURL(f)})}
+async function delPh(k){if(await ask("Delete this photo?")){S.photos.splice(k,1);save();cat()}}
+async function shPh(k){try{const b=await (await fetch(S.photos[k].d)).blob(),f=new File([b],"divya-fashion-zone.jpg",{type:"image/jpeg"});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:"Divya Fashion Zone"});else info("Direct sharing is not supported on this device. Save the photo and send it via WhatsApp.")}catch(x){}}
+go();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
